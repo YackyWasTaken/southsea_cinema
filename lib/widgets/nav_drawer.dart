@@ -47,6 +47,10 @@ class NavDrawer extends StatelessWidget {
               route: '/basket',
             ),
             const DrawerTile(
+              title: 'Booking History',
+              route: '/bookings',
+            ),
+            const DrawerTile(
               title: 'My Settings',
               route: '/settings',
             ),
