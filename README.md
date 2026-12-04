@@ -13,11 +13,8 @@ A Flutter coursework app for browsing Southsea Cinema film listings and managing
 ## Screenshots
 
 > Screenshot placeholder — Android home screen with the movie listings.
-
 > Screenshot placeholder — Movie details and ticket quantity selection.
-
 > Screenshot placeholder — My Basket page showing the order and past bookings.
-
 > Screenshot placeholder — My Settings page showing the theme control.
 
 ## Requirements
