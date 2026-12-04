@@ -109,4 +109,73 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'falls back to dark mode when the saved theme mode is invalid',
+    (WidgetTester tester) async {
+      preferencesStore = InMemorySharedPreferencesAsync.withData(
+        <String, Object>{'theme_mode': 'sepia'},
+      );
+      SharedPreferencesAsyncPlatform.instance = preferencesStore;
+
+      await tester.pumpWidget(
+        SouthseaCinemaApp(
+          preferences: SharedPreferencesAsync(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
+
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My Settings'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'shows an error when saving the theme fails without changing the switch',
+    (WidgetTester tester) async {
+      final ValueNotifier<ThemeMode> themeMode =
+          ValueNotifier<ThemeMode>(ThemeMode.dark);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SettingsView(
+            themeMode: themeMode,
+            onThemeModeChanged: (ThemeMode _) async {
+              throw Exception('storage unavailable');
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Could not save appearance setting: Exception: storage unavailable',
+        ),
+        findsOneWidget,
+      );
+      expect(themeMode.value, ThemeMode.dark);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      themeMode.dispose();
+    },
+  );
 }
