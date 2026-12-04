@@ -71,7 +71,9 @@ class SouthseaCinemaApp extends StatefulWidget {
 }
 
 class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
-  ThemeMode _themeMode = ThemeMode.dark;
+  final ValueNotifier<ThemeMode> _themeMode = ValueNotifier<ThemeMode>(
+    ThemeMode.dark,
+  );
 
   @override
   void initState() {
@@ -96,7 +98,7 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
       }
 
       setState(() {
-        _themeMode = savedThemeMode == ThemeMode.light.name
+        _themeMode.value = savedThemeMode == ThemeMode.light.name
             ? ThemeMode.light
             : ThemeMode.dark;
       });
@@ -110,6 +112,12 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _themeMode.dispose();
+    super.dispose();
   }
 
   Future<void> setThemeMode(ThemeMode themeMode) async {
@@ -128,7 +136,7 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
     }
 
     setState(() {
-      _themeMode = themeMode;
+      _themeMode.value = themeMode;
     });
   }
 
@@ -154,12 +162,15 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
           elevation: 0,
         ),
       ),
-      themeMode: _themeMode,
+      themeMode: _themeMode.value,
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
         '/basket': (context) => const BasketView(),
-        '/settings': (context) => const SettingsView(),
+        '/settings': (context) => SettingsView(
+              themeMode: _themeMode,
+              onThemeModeChanged: setThemeMode,
+            ),
       },
     );
   }
