@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/views/basket_view.dart';
 import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/settings_view.dart';
+
+const String _themeModePreferenceKey = 'theme_mode';
 
 bool isSupportedPlatform() {
   if (kIsWeb) {
@@ -19,7 +24,11 @@ bool isSupportedPlatform() {
 
 void main() {
   if (isSupportedPlatform()) {
-    runApp(const SouthseaCinemaApp());
+    runApp(
+      SouthseaCinemaApp(
+        preferences: SharedPreferencesAsync(),
+      ),
+    );
   } else {
     runApp(const UnsupportedPlatformApp());
   }
@@ -49,15 +58,87 @@ class UnsupportedPlatformApp extends StatelessWidget {
   }
 }
 
-class SouthseaCinemaApp extends StatelessWidget {
-  const SouthseaCinemaApp({super.key});
+class SouthseaCinemaApp extends StatefulWidget {
+  final SharedPreferencesAsync? preferences;
+
+  const SouthseaCinemaApp({
+    super.key,
+    this.preferences,
+  });
+
+  @override
+  State<SouthseaCinemaApp> createState() => _SouthseaCinemaAppState();
+}
+
+class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preferences != null) {
+      unawaited(_loadThemeMode());
+    }
+  }
+
+  Future<void> _loadThemeMode() async {
+    final SharedPreferencesAsync? preferences = widget.preferences;
+    if (preferences == null) {
+      return;
+    }
+
+    try {
+      final String? savedThemeMode =
+          await preferences.getString(_themeModePreferenceKey);
+
+      if (!mounted || savedThemeMode == null) {
+        return;
+      }
+
+      setState(() {
+        _themeMode = savedThemeMode == ThemeMode.light.name
+            ? ThemeMode.light
+            : ThemeMode.dark;
+      });
+    } on Exception catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'shared_preferences',
+          context: ErrorDescription('while loading the saved theme mode'),
+        ),
+      );
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode themeMode) async {
+    final SharedPreferencesAsync? preferences = widget.preferences;
+    if (preferences == null) {
+      throw StateError('Theme preferences are unavailable.');
+    }
+
+    await preferences.setString(
+      _themeModePreferenceKey,
+      themeMode.name,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _themeMode = themeMode;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Southsea Cinema & Arts Centre',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: cinemaBackground,
         colorScheme: ColorScheme.fromSeed(
           seedColor: cinemaBrand,
@@ -73,6 +154,7 @@ class SouthseaCinemaApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
+      themeMode: _themeMode,
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeView(),
