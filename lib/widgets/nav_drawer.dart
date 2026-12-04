@@ -14,7 +14,9 @@ class NavDrawer extends StatelessWidget {
           children: [
             Container(
               height: 60,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+              ),
               color: cinemaSurface,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -45,10 +47,6 @@ class NavDrawer extends StatelessWidget {
             const DrawerTile(
               title: 'My Basket',
               route: '/basket',
-            ),
-            const DrawerTile(
-              title: 'Booking History',
-              route: '/bookings',
             ),
             const DrawerTile(
               title: 'My Settings',
